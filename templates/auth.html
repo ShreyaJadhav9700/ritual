@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ritual — {% if mode == 'login' %}Sign In{% else %}Create Account{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080d0a;
+      --surface: #101812;
+      --surface2: #182214;
+      --border: #243d28;
+      --text: #e8f5e2;
+      --text2: #7a9e84;
+      --accent: #4ade80;
+      --accent2: #86efac;
+      --glow: rgba(74,222,128,0.25);
+      --error: #f87171;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left panel - decorative */
+    .panel-left {
+      flex: 1;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(74,222,128,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      animation: breathe 6s infinite ease-in-out;
+    }
+    @keyframes breathe {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%,-50%) scale(1.2); opacity: 1; }
+    }
+
+    .brand-mark {
+      position: relative; z-index: 1;
+      text-align: center;
+    }
+    .brand-glyph {
+      font-size: 80px;
+      line-height: 1;
+      color: var(--accent);
+      filter: drop-shadow(0 0 30px var(--glow));
+      display: block;
+      margin-bottom: 24px;
+      animation: float 4s infinite ease-in-out;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px; font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--text);
+    }
+    .brand-tagline {
+      font-size: 14px; color: var(--text2);
+      letter-spacing: 0.08em;
+      margin-top: 10px;
+      font-weight: 300;
+    }
+
+    /* Feature list */
+    .features {
+      position: relative; z-index: 1;
+      margin-top: 56px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .feature {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 14px; color: var(--text2);
+    }
+    .feature-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--glow);
+      flex-shrink: 0;
+    }
+
+    /* Decorative grid */
+    .grid-deco {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    /* Right panel - form */
+    .panel-right {
+      width: 480px;
+      min-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 50px;
+      background: var(--bg);
+    }
+
+    .auth-box { width: 100%; }
+
+    .auth-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px; font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .auth-sub {
+      font-size: 14px; color: var(--text2);
+      margin-bottom: 40px;
+    }
+    .auth-sub a {
+      color: var(--accent); text-decoration: none;
+      font-weight: 500;
+    }
+    .auth-sub a:hover { text-decoration: underline; }
+
+    .form-field { margin-bottom: 20px; }
+    .form-field label {
+      display: block;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text2); margin-bottom: 8px;
+    }
+    .form-field input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-field input::placeholder { color: var(--text2); opacity: 0.6; }
+    .form-field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .error-msg {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+      color: var(--error);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .error-msg.show { display: block; animation: shake 0.3s ease; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #080d0a;
+      border: none; border-radius: 12px;
+      padding: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 24px var(--glow);
+      margin-top: 8px;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--glow); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 28px 0;
+      color: var(--text2); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+
+    .switch-mode {
+      text-align: center;
+      font-size: 14px; color: var(--text2);
+      margin-top: 24px;
+    }
+    .switch-mode a {
+      color: var(--accent); text-decoration: none; font-weight: 500;
+    }
+    .switch-mode a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .panel-left { display: none; }
+      .panel-right { width: 100%; min-width: unset; padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Left decorative panel -->
+<div class="panel-left">
+  <div class="grid-deco"></div>
+  <div class="brand-mark">
+    <span class="brand-glyph">◈</span>
+    <div class="brand-name">RITUAL</div>
+    <div class="brand-tagline">Build habits. Track growth. Live intentionally.</div>
+  </div>
+  <div class="features">
+    <div class="feature"><span class="feature-dot"></span> 7-day habit grid with streak tracking</div>
+    <div class="feature"><span class="feature-dot"></span> 6 beautiful colour themes</div>
+    <div class="feature"><span class="feature-dot"></span> Personal insights & progress charts</div>
+    <div class="feature"><span class="feature-dot"></span> Your data, always private & secure</div>
+  </div>
+</div>
+
+<!-- Right auth panel -->
+<div class="panel-right">
+  <div class="auth-box">
+
+    {% if mode == 'login' %}
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">New to Ritual? <a href="/signup">Create an account</a></p>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <div class="form-field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+    </div>
+    <div class="form-field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"/>
+    </div>
+    <button class="btn-submit" id="submit-btn" onclick="doLogin()">Sign In</button>
+
+    {% else %}
+    <h1 class="auth-title">Start your ritual</h1>
+    <p class="auth-sub">Already have an account? <a href="/login">Sign in</a></p>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <div class="form-field">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="yourname" autocomplete="username"/>
+    </div>
+    <div class="form-field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+    </div>
+    <div class="form-field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Min. 6 characters" autocomplete="new-password"/>
+    </div>
+    <button class="btn-submit" id="submit-btn" onclick="doSignup()">Create Account</button>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.classList.remove('show');
+  void el.offsetWidth; // reflow for shake
+  el.classList.add('show');
+}
+
+async function doLogin() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      email:    document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value,
+    })
+  });
+  const data = await res.json();
+  if (data.success) { window.location = '/'; }
+  else { showError(data.error || 'Login failed'); btn.disabled = false; btn.textContent = 'Sign In'; }
+}
+
+async function doSignup() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  const body = {
+    email:    document.getElementById('email').value.trim(),
+    password: document.getElementById('password').value,
+  };
+  const uField = document.getElementById('username');
+  if (uField) body.username = uField.value.trim();
+
+  const res = await fetch('/api/signup', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.success) { window.location = '/'; }
+  else { showError(data.error || 'Signup failed'); btn.disabled = false; btn.textContent = 'Create Account'; }
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  {% if mode == 'login' %} doLogin(); {% else %} doSignup(); {% endif %}
+});
+</script>
+</body>
+</html>
